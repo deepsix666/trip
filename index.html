@@ -116,14 +116,18 @@
             </div>
             
             <!-- 天數切換 -->
-            <div class="flex overflow-x-auto hide-scroll px-3 pb-3 space-x-2 snap-x pt-1">
+            <div class="flex overflow-x-auto hide-scroll px-3 pb-3 space-x-2 snap-x pt-1 items-center">
                 <div v-for="(day, index) in days" :key="index" @click="currentDayIdx = index" 
                      class="snap-center shrink-0 flex flex-col items-center justify-center w-12 h-12 rounded-xl cursor-pointer transition-all border-2" 
                      :class="currentDayIdx === index ? 'bg-white text-teal-600 border-white shadow-lg scale-105' : 'bg-teal-500/40 text-teal-100 border-transparent'">
                     <span class="text-[8px] font-medium opacity-80">{{ day.shortDate }}</span>
                     <span class="text-sm font-black">D{{ index + 1 }}</span>
                 </div>
-                <button @click="addDay" class="shrink-0 w-8 h-12 rounded-xl flex items-center justify-center border-2 border-teal-400 border-dashed text-teal-200"><i class="ph-bold ph-plus"></i></button>
+                <!-- 功能按鈕 -->
+                <div class="flex items-center gap-1 pl-2">
+                    <button @click="addDay" class="shrink-0 w-8 h-12 rounded-xl flex items-center justify-center border-2 border-teal-400 border-dashed text-teal-200 hover:text-white transition"><i class="ph-bold ph-plus"></i></button>
+                    <button v-if="days.length > 1" @click="removeCurrentDay" class="shrink-0 w-8 h-12 rounded-xl flex items-center justify-center border-2 border-red-400/50 border-dashed text-red-200 hover:text-red-400 transition" title="刪除選定天數"><i class="ph-bold ph-trash"></i></button>
+                </div>
             </div>
         </header>
 
@@ -133,24 +137,25 @@
             <!-- 行程表視圖 -->
             <div v-if="viewMode === 'plan'" class="p-4 pb-24 animate-fade-in">
                 <div class="bg-white p-4 rounded-2xl shadow-sm mb-4 border border-slate-100">
-                    <div class="flex flex-col gap-3">
+                    <div class="flex flex-col gap-3 text-left">
                         <div>
                             <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">旅遊目的地</label>
                             <input v-model="setup.destination" @input="debouncedSave" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-black text-slate-700 text-sm focus:ring-2 focus:ring-teal-500" placeholder="例如: 東京之旅">
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
+                        <!-- 修正高度與水平對齊 -->
+                        <div class="grid grid-cols-2 gap-3 items-end">
+                            <div class="flex flex-col gap-1">
                                 <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">日期</label>
-                                <input type="date" v-model="currentDay.fullDate" @change="updateDate($event, currentDay)" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-bold text-slate-700 text-xs">
+                                <input type="date" v-model="currentDay.fullDate" @change="updateDate($event, currentDay)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 font-bold text-slate-700 text-xs h-[45px] focus:ring-2 focus:ring-teal-500">
                             </div>
-                            <div>
+                            <div class="flex flex-col gap-1">
                                 <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">今日主題</label>
-                                <div class="flex gap-1 items-center">
-                                    <input v-model="currentDay.title" @input="debouncedSave" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-teal-500" placeholder="今日主題...">
-                                    <!-- 智慧行程建議按鈕 -->
-                                    <button @click="suggestDayWithAI(currentDay)" :disabled="aiActionLoading" class="shrink-0 p-2.5 bg-teal-100 text-teal-600 rounded-xl hover:bg-teal-200 disabled:opacity-50 transition relative overflow-hidden" title="✨ 智慧行程建議">
-                                        <i v-if="aiActionLoading" class="ph-bold ph-circle-notch animate-spin text-lg"></i>
-                                        <i v-else class="ph-bold ph-magic-wand text-lg"></i>
+                                <div class="flex gap-2 items-center h-[45px]">
+                                    <input v-model="currentDay.title" @input="debouncedSave" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-teal-500 h-full" placeholder="今日主題...">
+                                    <!-- 智慧行程建議按鈕 + 動畫 -->
+                                    <button @click="suggestDayWithAI(currentDay)" :disabled="aiActionLoading" class="shrink-0 w-[45px] h-[45px] bg-teal-100 text-teal-600 rounded-xl hover:bg-teal-200 disabled:opacity-50 transition flex items-center justify-center shadow-sm" title="✨ 智慧行程建議">
+                                        <i v-if="aiActionLoading" class="ph-bold ph-circle-notch animate-spin text-xl"></i>
+                                        <i v-else class="ph-bold ph-magic-wand text-xl"></i>
                                     </button>
                                 </div>
                             </div>
@@ -161,7 +166,7 @@
                 <div class="relative pl-4 border-l-2 border-teal-100 space-y-6">
                     <div v-for="(item, idx) in currentDay.items" :key="idx" class="relative group">
                         <div class="absolute -left-[21px] top-4 w-3 h-3 rounded-full border-2 border-white shadow-sm" :class="getDotColor(item.type)"></div>
-                        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 transition active:scale-[0.98]">
+                        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 transition active:scale-[0.98] text-left">
                             <div class="flex flex-col gap-3">
                                 <div class="flex flex-col gap-1">
                                     <div class="flex items-center gap-2">
@@ -211,7 +216,7 @@
             <div v-if="viewMode === 'map'" class="h-full flex flex-col relative animate-fade-in">
                 <div id="map" class="flex-1 w-full h-full bg-slate-200 z-0"></div>
                 <div class="absolute bottom-6 left-4 right-4 bg-white/95 backdrop-blur rounded-2xl p-3.5 shadow-2xl border border-white/50 z-10 flex justify-between items-center">
-                    <div class="flex flex-col">
+                    <div class="flex flex-col text-left">
                         <span class="text-[10px] text-slate-400 font-bold uppercase">今日景點定位</span>
                         <span class="text-sm font-black text-slate-800">📍 {{ currentDay.items ? currentDay.items.filter(i=>i.location).length : 0 }} 個地點</span>
                     </div>
@@ -224,37 +229,34 @@
 
             <!-- 記帳視窗 -->
             <div v-if="viewMode === 'money'" class="p-5 pb-24 animate-fade-in">
-                <div class="bg-gradient-to-br from-teal-500 to-teal-700 text-white rounded-3xl p-6 shadow-xl mb-6 relative overflow-hidden">
+                <!-- 總結卡片 -->
+                <div class="bg-gradient-to-br from-teal-500 to-teal-700 text-white rounded-3xl p-6 shadow-xl mb-6 relative overflow-hidden text-center">
                     <div class="relative z-10">
-                        <div class="flex justify-between items-start mb-4">
-                            <div class="text-left">
+                        <div class="flex flex-col gap-4">
+                            <div>
                                 <div class="text-[11px] opacity-80 font-bold uppercase tracking-widest mb-1">整趟行程總支出</div>
                                 <div class="text-3xl font-black font-mono uppercase">¥ {{ totalExpense.toLocaleString() }}</div>
                             </div>
-                            <div class="text-right">
-                                <div class="text-[11px] opacity-80 font-bold uppercase tracking-widest mb-1">每人平均</div>
-                                <div class="text-xl font-bold font-mono">¥ {{ Math.round(totalExpense / (setup.participants?.length || 1)).toLocaleString() }}</div>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 gap-2 pt-3 border-t border-white/20 mt-2">
-                            <div v-for="person in settlement" :key="person.name" class="bg-white/10 p-2.5 rounded-xl flex justify-between items-center border border-white/10">
-                                <div class="flex flex-col">
-                                    <span class="text-xs font-black">{{ person.name }}</span>
-                                    <span class="text-[9px] opacity-70">累計已付 ¥{{ person.paid.toLocaleString() }}</span>
-                                </div>
-                                <div class="text-right">
-                                    <div :class="person.balance >= 0 ? 'text-green-300' : 'text-orange-300'" class="text-xs font-black font-mono">
-                                        {{ person.balance >= 0 ? '應收' : '應補' }} ¥{{ Math.abs(person.balance).toLocaleString() }}
+                            <div class="bg-white/10 p-4 rounded-2xl border border-white/10">
+                                <div class="text-[10px] opacity-70 mb-2 uppercase font-bold tracking-widest">成員平均與結算</div>
+                                <div class="space-y-2">
+                                    <div v-for="person in settlement" :key="person.name" class="flex justify-between items-center bg-black/5 p-2 rounded-lg">
+                                        <div class="flex flex-col text-left">
+                                            <span class="text-xs font-black">{{ person.name }}</span>
+                                            <span class="text-[9px] opacity-70">已付 ¥{{ person.paid.toLocaleString() }}</span>
+                                        </div>
+                                        <div :class="person.balance >= 0 ? 'text-green-300' : 'text-orange-300'" class="text-sm font-black font-mono">
+                                            {{ person.balance >= 0 ? '應收' : '應補' }} ¥{{ Math.abs(person.balance).toLocaleString() }}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <i class="ph-fill ph-wallet absolute -bottom-4 -right-4 text-8xl opacity-10 rotate-12"></i>
                 </div>
 
                 <!-- 旅伴管理 -->
-                <div class="bg-white rounded-2xl shadow-sm p-4 mb-6 border border-slate-100">
+                <div class="bg-white rounded-2xl shadow-sm p-4 mb-6 border border-slate-100 text-left">
                     <label class="text-[10px] font-bold text-slate-400 uppercase mb-2 block ml-1">旅伴管理</label>
                     <div class="flex items-center gap-2 w-full">
                         <input v-model="participantsStr" @blur="updateParticipants" class="flex-1 min-w-0 bg-slate-50 border border-slate-100 rounded-xl text-sm p-3 font-medium focus:ring-2 focus:ring-teal-500" placeholder="名字1, 名字2">
@@ -263,7 +265,7 @@
                 </div>
                 
                 <!-- 新增支出 -->
-                <div class="bg-white rounded-2xl shadow-lg p-5 mb-6 border border-teal-50">
+                <div class="bg-white rounded-2xl shadow-lg p-5 mb-6 border border-teal-50 text-left">
                     <h4 class="text-xs font-black text-slate-800 mb-4 flex items-center gap-2">
                         <i class="ph-bold ph-plus-circle text-teal-500"></i> 新增 {{ currentDay.shortDate }} 支出
                     </h4>
@@ -282,7 +284,7 @@
 
                 <!-- 支出明細 -->
                 <div class="flex justify-between items-center mb-3 px-1">
-                    <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">當日支出明細</h4>
+                    <h4 class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-left">當日支出明細</h4>
                     <span class="text-[10px] font-bold text-teal-600">今日小計: ¥ {{ currentDayExpensesTotal.toLocaleString() }}</span>
                 </div>
                 <div class="space-y-3">
@@ -290,7 +292,7 @@
                         今日尚無紀錄
                     </div>
                     <div v-for="(exp, idx) in currentDayExpenses" :key="idx" class="flex justify-between items-center bg-white p-4 rounded-2xl border border-slate-100 shadow-sm transition active:bg-slate-50">
-                        <div class="flex flex-col">
+                        <div class="flex flex-col text-left">
                             <span class="font-black text-slate-700 text-sm">{{ exp.item }}</span>
                             <span class="text-[9px] text-teal-600 font-bold bg-teal-50 px-2 py-0.5 rounded-full mt-1 w-fit">{{ exp.payer }} 支付</span>
                         </div>
@@ -303,11 +305,11 @@
             </div>
 
             <!-- AI 助手視圖 -->
-            <div v-if="viewMode === 'ai'" class="flex flex-col h-full bg-slate-50 animate-fade-in relative overflow-hidden">
+            <div v-if="viewMode === 'ai'" class="flex flex-col h-full bg-slate-50 animate-fade-in relative overflow-hidden text-left">
                 <div class="flex-1 overflow-y-auto p-4 space-y-4 hide-scroll pb-24" id="chat-container">
                     <div v-for="(msg, i) in chatHistory" :key="i" :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
                         <div :class="msg.role === 'user' ? 'chat-bubble-user shadow-md' : 'chat-bubble-ai shadow-sm'" 
-                             class="max-w-[85%] p-3.5 text-sm leading-relaxed overflow-hidden break-words">
+                             class="max-w-[85%] p-3.5 text-sm leading-relaxed overflow-hidden break-words text-left">
                             <div class="whitespace-pre-wrap">{{ msg.text }}</div>
                         </div>
                     </div>
@@ -316,11 +318,11 @@
                             <span class="w-2 h-2 bg-teal-400 rounded-full animate-bounce"></span>
                             <span class="w-2 h-2 bg-teal-400 rounded-full animate-bounce delay-75"></span>
                             <span class="w-2 h-2 bg-teal-400 rounded-full animate-bounce delay-150"></span>
-                            <span class="text-[10px] text-slate-400 ml-2">正在構思建議中...</span>
+                            <span class="text-[10px] text-slate-400 ml-2">正在分析行程中...</span>
                         </div>
                     </div>
                 </div>
-                <div class="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-100 flex gap-2 items-end pb-12 z-20">
+                <div class="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-100 flex gap-2 items-end pb-12 z-20 text-left">
                     <textarea v-model="aiQuery" @keyup.enter.exact="askGemini" rows="1" class="flex-1 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm focus:ring-2 focus:ring-teal-500 resize-none max-h-32" placeholder="問問旅遊專家..."></textarea>
                     <button @click="askGemini" :disabled="aiLoading || !aiQuery.trim()" class="bg-teal-600 text-white p-4 rounded-2xl disabled:opacity-50 transition active:scale-90 shadow-lg shadow-teal-100">
                         <i v-if="aiLoading" class="ph-bold ph-circle-notch animate-spin text-xl"></i>
@@ -335,11 +337,11 @@
         <div v-if="showShareModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200] flex items-center justify-center p-6 animate-fade-in" @click.self="showShareModal = false">
             <div class="bg-white w-full rounded-[2rem] p-8 shadow-2xl relative text-center">
                 <button @click="showShareModal = false" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x text-2xl"></i></button>
-                <h3 class="text-2xl font-black text-slate-800 mb-2">分享與共編</h3>
+                <h3 class="text-2xl font-black text-slate-800 mb-2 tracking-tight">分享與共編</h3>
                 <p class="text-xs text-slate-500 mb-6">將連結傳給旅伴，大家就能同步編輯！</p>
                 <div id="qrcode" class="flex justify-center mb-6 bg-slate-50 p-4 rounded-3xl border border-slate-100 mx-auto w-fit min-h-[140px]"></div>
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center gap-2">
-                    <input readonly :value="shareUrl" class="bg-transparent text-[10px] text-slate-600 w-full focus:outline-none font-mono truncate">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center gap-2 overflow-hidden">
+                    <input readonly :value="shareUrl" class="bg-transparent text-[10px] text-slate-600 w-full focus:outline-none font-mono truncate text-left">
                     <button @click="copyLink" class="text-teal-600 font-bold text-xs whitespace-nowrap px-2 hover:text-teal-800 transition">複製</button>
                 </div>
             </div>
@@ -349,11 +351,11 @@
         <div v-if="aiSuggestions.length > 0" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[200] flex items-center justify-center p-6 animate-fade-in" @click.self="aiSuggestions = []">
             <div class="bg-white w-full rounded-[2rem] p-8 shadow-2xl relative max-h-[85vh] flex flex-col">
                 <button @click="aiSuggestions = []" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x text-2xl"></i></button>
-                <div class="flex items-center gap-3 mb-6 shrink-0">
+                <div class="flex items-center gap-3 mb-6 shrink-0 text-left">
                     <div class="w-12 h-12 ai-sparkle-bg rounded-full flex items-center justify-center text-white text-xl shadow-lg">
                         <i class="ph-bold ph-magic-wand"></i>
                     </div>
-                    <div>
+                    <div class="text-left">
                         <h3 class="text-xl font-black text-slate-800 tracking-tight">AI 專屬行程推薦</h3>
                         <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">D{{ currentDayIdx + 1 }} 深度分析與建議</p>
                     </div>
@@ -368,10 +370,9 @@
                             </div>
                         </div>
                         
-                        <div>
+                        <div class="text-left">
                             <h4 class="text-lg font-black text-slate-800 mb-1">{{ suggestion.activity }}</h4>
-                            <!-- 新增推薦理由區塊 -->
-                            <div class="bg-white/60 p-3 rounded-xl border border-teal-50 mt-2">
+                            <div class="bg-white/60 p-3 rounded-xl border border-teal-50 mt-2 text-left">
                                 <p class="text-[11px] text-teal-700 leading-relaxed font-medium">
                                     <i class="ph-bold ph-chat-centered-text mr-1"></i>
                                     <strong>推薦原因：</strong>{{ suggestion.reason }}
@@ -385,9 +386,9 @@
                     </div>
                 </div>
 
-                <div class="mt-4 p-4 bg-teal-50 rounded-2xl border border-teal-100 flex items-center gap-3 shrink-0">
+                <div class="mt-4 p-4 bg-teal-50 rounded-2xl border border-teal-100 flex items-center gap-3 shrink-0 text-left">
                     <i class="ph-bold ph-info text-teal-600 text-xl"></i>
-                    <p class="text-[10px] text-teal-700 leading-normal font-bold uppercase">點擊按鈕直接加入當日清單，系統會自動按時間重新排版。</p>
+                    <p class="text-[10px] text-teal-700 leading-normal font-bold uppercase text-left">點擊按鈕直接加入清單，系統會自動按時間重新排版。</p>
                 </div>
             </div>
         </div>
@@ -453,9 +454,9 @@
                         { date: '01/25 (日)', shortDate: '1/25', fullDate: '2026-01-25', title: '抵達與赤坂宵夜', items: [ { time: '19:55', type: 'flight', activity: '抵達 成田機場 (NRT)', location: '成田機場', note: '20:45 出關領行李' }, { time: '21:00', type: 'transport', activity: 'Skyliner ➔ 京成上野 ➔ 銀座線', location: '京成上野站', note: '入住都市中心酒店' }, { time: '22:30', type: 'food', activity: '宵夜 (一蘭/油麵/珉珉)', location: '赤坂見附', note: '⚠️ 避開魚粉與海鮮' } ] },
                         { date: '01/26 (一)', shortDate: '1/26', fullDate: '2026-01-26', title: '古風巡禮 & Gaga 演唱會', items: [ { time: '10:00', type: 'spot', activity: '日枝神社', location: '日枝神社', note: '千本鳥居' }, { time: '12:00', type: 'food', activity: '炸牛排 もと村', location: '原宿', note: '⚠️ 絕對禁止味噌湯' }, { time: '14:00', type: 'spot', activity: '明治神宮', location: '明治神宮', note: '森林散步' }, { time: '19:00', type: 'spot', activity: 'Lady Gaga 演唱會', location: '東京巨蛋', note: '🔥 重點行程！' } ] },
                         { date: '01/27 (二)', shortDate: '1/27', fullDate: '2026-01-27', title: '潮流與宮下公園', items: [ { time: '10:30', type: 'spot', activity: '原宿 竹下通', location: '竹下通', note: '逛古著與潮流店' }, { time: '12:30', type: 'food', activity: '炸豬排 邁泉', location: '青山本店', note: '⚠️ 禁止味噌湯' }, { time: '16:00', type: 'spot', activity: '宮下公園', location: 'MIYASHITA PARK', note: '空中花園 Chill' }, { time: '18:30', type: 'food', activity: 'Nabezo 鍋藏', location: '涉谷', note: '⚠️ 點涮涮鍋要求昆布なしのお湯' } ] },
-                        { date: '01/28 (三)', shortDate: '1/28', fullDate: '2026-01-28', title: '迪士尼海洋 (DisneySea)', items: [ { time: '08:30', type: 'spot', activity: 'DisneySea 入園', location: '迪士尼海洋', note: '早起抽取/購買設施' }, { time: '12:00', type: 'food', activity: '園內午餐', location: '發現港', note: '必吃辣味燻雞腿' }, { time: '20:30', type: 'food', activity: '舞濱站', location: '舞濱站', note: '一風堂泡麵(豚骨)' } ] },
+                        { date: '01/28 (三)', shortDate: '1/28', fullDate: '2026-01-28', title: '迪士尼海洋 (DisneySea)', items: [ { time: '08:30', type: 'spot', activity: 'DisneySea 入園', location: '迪士尼海洋', note: '早起抽取/購買設施' }, { time: '12:00', type: 'food', activity: '園內午餐', location: '發現港', note: '必吃辣味燻雞腿' }, { time: '20:30', type: 'food', activity: '離園宵夜', location: '舞濱站', note: '一風堂泡麵(豚骨)' } ] },
                         { date: '01/29 (四)', shortDate: '1/29', fullDate: '2026-01-29', title: '新宿御苑 & 頂級和牛', items: [ { time: '10:00', type: 'spot', activity: '新宿御苑', location: '新宿御苑', note: '參觀溫室與庭園' }, { time: '12:30', type: 'food', activity: '牛舌 ねぎし', location: '新宿', note: '⚠️ 避開味噌湯' }, { time: '16:00', type: 'spot', activity: '東京都廳展望台', location: '東京都廳', note: '看夜景' }, { time: '18:00', type: 'food', activity: '燒肉 六歌仙', location: '新宿', note: '⚠️ 務必預約，專攻牛肉' } ] },
-                        { date: '01/30 (五)', shortDate: '1/30', fullDate: '2026-01-30', title: '鎌倉江之島 (古都巡禮)', items: [ { time: '10:30', type: 'spot', activity: '鎌倉高校前', location: '鎌倉高校前站', note: '灌籃高手平交道' }, { time: '11:30', type: 'spot', activity: '長谷寺 & 大佛', location: '高德院', note: '古都建築巡禮' }, { time: '13:00', type: 'food', activity: '鎌倉周邊咖哩', location: '鎌倉', note: '❌ 絕對禁止吻仔魚' }, { time: '15:30', type: 'spot', activity: '江之島', location: '江之島', note: '跨海大橋夕陽' } ] },
+                        { date: '01/30 (五)', shortDate: '1/30', fullDate: '2026-01-30', title: '鎌倉江之島 (古都巡禮)', items: [ { time: '10:30', type: 'spot', activity: '鎌倉高校前', location: '鎌倉高校前站', note: '灌籃高手平發道' }, { time: '11:30', type: 'spot', activity: '長谷寺 & 大佛', location: '高德院', note: '古都建築巡禮' }, { time: '13:00', type: 'food', activity: '鎌倉周邊咖哩', location: '鎌倉', note: '❌ 絕對禁止吻仔魚' }, { time: '15:30', type: 'spot', activity: '江之島', location: '江之島', note: '跨海大橋夕陽' } ] },
                         { date: '01/31 (六)', shortDate: '1/31', fullDate: '2026-01-31', title: '上野淺草 & 寶可夢', items: [ { time: '09:30', type: 'spot', activity: '上野動物園', location: '上野動物園', note: '看熊貓與北極熊' }, { time: '12:00', type: 'food', activity: '肉的大山', location: '阿美橫丁', note: '特製炸肉餅與漢堡排' }, { time: '14:00', type: 'spot', activity: '淺草寺 雷門', location: '淺草寺', note: '注意煎餅是否有海鮮成分' }, { time: '16:30', type: 'shop', activity: '寶可夢中心', location: '晴空塔', note: '與烈空坐合照' } ] },
                         { date: '02/01 (日)', shortDate: '2/1', fullDate: '2026-02-01', title: '皇居、銀座 & 返家', items: [ { time: '09:30', type: 'spot', activity: '皇居外苑', location: '二重橋', note: '參觀楠木正成像' }, { time: '12:30', type: 'food', activity: '銀座 煉瓦亭', location: '銀座', note: '元祖炸豬排' }, { time: '16:00', type: 'transport', activity: '上野 ➔ 成田機場', location: '成田機場', note: '搭乘 Skyliner 直達' }, { time: '19:00', type: 'flight', activity: '班機起飛', location: '成田機場', note: '期待下次旅行' } ] }
                     ];
@@ -500,6 +501,17 @@
                 const removeItem = (idx) => { currentDay.value.items.splice(idx, 1); debouncedSave(); };
                 const addDay = () => { days.value.push({ date: `Day ${days.value.length+1}`, shortDate: 'M/D', fullDate: '', title: '', items: [] }); debouncedSave(); };
                 
+                const removeCurrentDay = () => {
+                    if (days.value.length <= 1) return;
+                    if (confirm(`確定要刪除第 ${currentDayIdx.value + 1} 天的所有行程嗎？`)) {
+                        days.value.splice(currentDayIdx.value, 1);
+                        if (currentDayIdx.value >= days.value.length) {
+                            currentDayIdx.value = days.value.length - 1;
+                        }
+                        debouncedSave();
+                    }
+                };
+
                 const addExpense = () => { 
                     if(newExpense.value.item && newExpense.value.amount && newExpense.value.payer) { 
                         expenses.value.unshift({ ...newExpense.value, dayIdx: currentDayIdx.value, date: currentDay.value.shortDate }); 
@@ -528,10 +540,10 @@
                         isValid: null
                     });
                     currentDay.value.items.sort((a, b) => (a.time || '00:00').localeCompare(b.time || '00:00'));
+                    aiSuggestions.value = []; 
                     debouncedSave();
                 };
 
-                // --- Gemini API Call with Exponential Backoff ---
                 const callGemini = async (prompt, systemInstruction, retryCount = 0) => {
                     try {
                         const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
@@ -561,7 +573,6 @@
                     return null;
                 };
 
-                // 智慧行程建議 (Structured Version with Reason)
                 const suggestDayWithAI = async (day) => {
                     if (aiActionLoading.value) return;
                     aiActionLoading.value = true;
@@ -570,16 +581,16 @@
                     1. 必須考慮時間邏輯。
                     2. 飲食限制：避開味噌湯、魚介類、高湯、吻仔魚。
                     3. 回傳格式：請「僅回傳」一個 JSON Array 格式。
-                    JSON 結構必須為：[{"time": "HH:MM", "type": "spot|food|shop", "activity": "名稱", "location": "搜尋用名稱", "note": "加入清單後的短備註", "reason": "在此說明推薦理由，例如為什麼這家餐廳適合避開海鮮的人，或是為什麼這個景點適合這個時間點"}]`;
+                    JSON 結構必須為：[{"time": "HH:MM", "type": "spot|food|shop", "activity": "名稱", "location": "搜尋用名稱", "note": "備註", "reason": "推薦原因"}]`;
                     
-                    const prompt = `主題：${day.title}。行程：${JSON.stringify(day.items.map(i=>({t:i.time, a:i.activity})))}。請推薦 3 個項目。`;
+                    const prompt = `主題：${day.title}。行程：${JSON.stringify(day.items.map(i=>({t:i.time, a:i.activity})))}。`;
                     const res = await callGemini(prompt, system);
                     if (res) {
                         try {
                             const jsonStart = res.indexOf('[');
                             const jsonEnd = res.lastIndexOf(']') + 1;
                             aiSuggestions.value = JSON.parse(res.substring(jsonStart, jsonEnd));
-                        } catch (e) { alert("AI 建議格式分析失敗。"); }
+                        } catch (e) { alert("AI 建議分析失敗，請重試一次。"); }
                     } else { alert("連線 AI 助手失敗。"); }
                     aiActionLoading.value = false;
                 };
@@ -724,7 +735,7 @@
 
                 return {
                     isLoading, viewMode, currentDayIdx, days, currentDay, status,
-                    addItem, removeItem, addDay, updateDate,
+                    addItem, removeItem, addDay, updateDate, removeCurrentDay,
                     expenses, newExpense, totalExpense, addExpense, removeExpense, debouncedSave,
                     exchangeRate, getDotColor, getGoogleMapLink,
                     initMap, centerOnUser, showShareModal, shareTrip, shareUrl, copyLink,
